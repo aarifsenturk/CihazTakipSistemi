@@ -1,0 +1,71 @@
+<div class="device-detail-container">
+  <button type="button" class="btn-back" (click)="goBack()">← Geri</button>
+
+  <p *ngIf="loading()">Yükleniyor...</p>
+  <p *ngIf="error()" class="error">{{ error() }}</p>
+
+  <div class="device-card" *ngIf="device()">
+    <h1>{{ device()!.name }}</h1>
+    <table>
+      <tbody>
+        <tr><th>Seri No</th><td>{{ device()!.serialNumber }}</td></tr>
+        <tr><th>Durum</th><td>{{ device()!.status }}</td></tr>
+        <tr><th>IP Adresi</th><td>{{ device()!.ipAddress || '-' }}</td></tr>
+        <tr><th>Konum</th><td>{{ device()!.location || '-' }}</td></tr>
+        <tr><th>Son Görülme</th><td>{{ device()!.lastSeenUtc | date:'medium' }}</td></tr>
+        <tr><th>Kayıt Tarihi</th><td>{{ device()!.createdAtUtc | date:'medium' }}</td></tr>
+      </tbody>
+    </table>
+
+    <div class="metric-section">
+      <h3>Metrik Gönder</h3>
+
+      <div *ngIf="autoMetricActive()" class="auto-badge">
+        ● Otomatik gönderim aktif (5 sn)
+      </div>
+
+      <p class="metric-info">Rastgele sıcaklık ve bellek kullanımı verisi InfluxDB'ye gönderilir.</p>
+
+      <button
+        type="button"
+        class="btn-metric"
+        (click)="sendTestMetric()"
+        [disabled]="sendingMetric()">
+        {{ sendingMetric() ? 'Gönderiliyor...' : '📡 Test Metrik Gönder' }}
+      </button>
+
+      <div *ngIf="metricSent()" class="metric-success">
+        {{ metricSent() }}
+      </div>
+    </div>
+
+    <div class="grafana-section" *ngIf="isBrowser">
+      <h3>Canlı Metrik Grafikleri</h3>
+      <p class="metric-info">Son 5 dakikanın verileri — her 5 saniyede bir otomatik yenilenir.</p>
+      <div class="grafana-panels">
+        <iframe
+          [src]="grafanaTemperatureUrl()"
+          class="grafana-frame"
+          frameborder="0">
+        </iframe>
+        <iframe
+          [src]="grafanaMemoryUrl()"
+          class="grafana-frame"
+          frameborder="0">
+        </iframe>
+      </div>
+    </div>
+
+    <div class="detail-actions">
+      <button type="button" class="btn-edit" (click)="openEditModal()">Düzenle</button>
+      <button type="button" class="btn-danger" (click)="deleteDevice()">Cihazı Sil</button>
+    </div>
+  </div>
+</div>
+
+<app-device-form
+  *ngIf="showEditModal"
+  [device]="device()"
+  (deviceUpdated)="onDeviceUpdated()"
+  (cancelled)="onModalCancelled()">
+</app-device-form>

@@ -1,0 +1,62 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: device_tracking_postgres
+    environment:
+      POSTGRES_USER: devuser
+      POSTGRES_PASSWORD: DevPass123!
+      POSTGRES_DB: devicedb
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U devuser']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  influxdb:
+    image: influxdb:2.7-alpine
+    container_name: device_tracking_influxdb
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: influxuser
+      DOCKER_INFLUXDB_INIT_PASSWORD: InfluxPass123!
+      DOCKER_INFLUXDB_INIT_ORG: device-org
+      DOCKER_INFLUXDB_INIT_BUCKET: device-bucket
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: influx-token-123
+    ports:
+      - '8086:8086'
+    volumes:
+      - influxdb-data:/var/lib/influxdb2
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -f http://localhost:8086/health || exit 1']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  grafana:
+    image: grafana/grafana:10.1.4
+    container_name: device_tracking_grafana
+    depends_on:
+      influxdb:
+        condition: service_started
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_SECURITY_ALLOW_EMBEDDING: 'true'
+      GF_AUTH_ANONYMOUS_ENABLED: 'true'
+      GF_AUTH_ANONYMOUS_ORG_ROLE: 'Viewer'
+    ports:
+      - '3000:3000'
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning
+      - grafana-data:/var/lib/grafana
+
+volumes:
+  pgdata:
+  influxdb-data:
+  grafana-data:

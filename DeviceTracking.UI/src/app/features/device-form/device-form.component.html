@@ -1,0 +1,73 @@
+<div class="modal-overlay" (click)="onCancel()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+
+    <h2>{{ isEditMode ? 'Cihazı Düzenle' : 'Yeni Cihaz Ekle' }}</h2>
+
+    <div *ngIf="errorMessage" class="error">{{ errorMessage }}</div>
+
+    <div class="form-fields">
+      <label>
+        Cihaz Adı *
+        <input
+          type="text"
+          [(ngModel)]="formData.name"
+          name="name"
+          placeholder="Örn: Sunucu-01"
+          [class.input-error]="errors['name']" />
+        <span class="field-error" *ngIf="errors['name']">{{ errors['name'] }}</span>
+      </label>
+
+      <label>
+        Seri Numara *
+        <input
+          type="text"
+          [(ngModel)]="formData.serialNumber"
+          name="serialNumber"
+          placeholder="Örn: SN-12345"
+          [class.input-error]="errors['serialNumber']" />
+        <span class="field-error" *ngIf="errors['serialNumber']">{{ errors['serialNumber'] }}</span>
+      </label>
+
+      <label>
+        Durum
+        <select
+          [(ngModel)]="formData.status"
+          name="status"
+          [class.input-error]="errors['status']">
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+          <option value="Maintenance">Maintenance</option>
+        </select>
+        <span class="field-error" *ngIf="errors['status']">{{ errors['status'] }}</span>
+      </label>
+
+      <label>
+        IP Adresi
+        <input
+          type="text"
+          [(ngModel)]="formData.ipAddress"
+          name="ipAddress"
+          placeholder="Örn: 192.168.1.1"
+          [class.input-error]="errors['ipAddress']" />
+        <span class="field-error" *ngIf="errors['ipAddress']">{{ errors['ipAddress'] }}</span>
+      </label>
+
+      <label>
+        Konum
+        <input
+          type="text"
+          [(ngModel)]="formData.location"
+          name="location"
+          placeholder="Örn: Sunucu Odası A" />
+      </label>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" (click)="onCancel()" [disabled]="isLoading">İptal</button>
+        <button type="button" class="btn-save" (click)="onSubmit()" [disabled]="isLoading">
+          {{ isLoading ? 'Kaydediliyor...' : (isEditMode ? 'Güncelle' : 'Kaydet') }}
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,59 @@
+<div class="device-list-container">
+  <header class="page-header">
+    <h1>Cihazlar</h1>
+    <div>
+      <button type="button" class="btn-primary" (click)="openAddModal()">+ Cihaz Ekle</button>
+      <button type="button" class="btn-secondary" (click)="loadDevices()" [disabled]="loading()">
+        {{ loading() ? 'Yükleniyor...' : 'Yenile' }}
+      </button>
+    </div>
+  </header>
+
+  <p *ngIf="error()" class="error">{{ error() }}</p>
+
+  <table *ngIf="devices().length; else emptyState">
+    <thead>
+      <tr>
+        <th>Ad</th>
+        <th>Seri No</th>
+        <th>Durum</th>
+        <th>IP</th>
+        <th>Konum</th>
+        <th>Son Görülme</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let device of devices()" (click)="goToDetail(device.id)">
+        <td>{{ device.name }}</td>
+        <td>{{ device.serialNumber }}</td>
+        <td>
+          <span class="status-badge" [class]="device.status.toLowerCase()">
+            {{ device.status }}
+          </span>
+        </td>
+        <td>{{ device.ipAddress || '-' }}</td>
+        <td>{{ device.location || '-' }}</td>
+        <td>{{ device.lastSeenUtc | date:'short' }}</td>
+        <td class="action-buttons">
+          <button type="button" class="btn-edit" (click)="openEditModal($event, device)">Düzenle</button>
+          <button type="button" class="btn-danger" (click)="deleteDevice($event, device.id)">Sil</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <ng-template #emptyState>
+    <div class="empty-state">
+      <p>Henüz cihaz kaydı yok.</p>
+    </div>
+  </ng-template>
+</div>
+
+<app-device-form
+  *ngIf="showAddModal"
+  [device]="editingDevice"
+  (deviceCreated)="onDeviceCreated()"
+  (deviceUpdated)="onDeviceUpdated()"
+  (cancelled)="onModalCancelled()">
+</app-device-form>
